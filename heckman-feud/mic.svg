@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 320" stroke="#191821" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" fill="#fff9e6">
+  <title>Dancing microphone</title>
+  <ellipse cx="151" cy="302" rx="103" ry="6" fill="#191821" stroke="none"/>
+  <!-- Legs and two-tone dancing shoes -->
+  <path d="M116 191Q88 226 85 266M156 187Q171 228 210 243" fill="none" stroke-width="14"/>
+  <path d="M68 255Q83 261 100 259L100 276Q141 262 141 293Q111 300 57 293Q52 268 68 255Z"/>
+  <path d="M57 287Q81 292 140 287M71 253Q58 241 73 241Q83 246 100 246Q111 252 99 259Q78 259 71 253Z"/>
+  <path d="M59 284Q56 269 67 258L97 261L98 277Q114 272 119 275Q103 279 103 289Z" fill="#191821"/>
+  <path d="M183 245Q199 239 204 222Q217 219 223 231Q232 203 250 210Q266 217 258 234Q243 259 201 275Q188 267 183 245Z"/>
+  <path d="M197 269Q246 248 260 219M182 248Q164 247 176 236Q190 232 195 219Q206 213 206 225Q199 242 182 248Z"/>
+  <path d="M197 264Q187 258 185 249L206 228L222 235L231 220Q225 236 231 245Z" fill="#191821"/>
+  <!-- Arms -->
+  <path d="M89 139Q41 185 23 118M176 112Q221 159 239 103" stroke-width="12" fill="none"/>
+  <path d="M218 117Q212 104 224 103L247 115Q256 123 244 130Z"/>
+  <path d="M225 105C202 91 208 72 221 78L230 87C225 64 243 57 269 59Q291 63 272 74L254 78Q270 83 261 94Q269 109 246 117Z"/>
+  <path d="M255 78Q234 84 249 92L261 94M248 92Q235 102 255 105M228 86Q242 95 232 103" fill="none" stroke-width="3.4"/>
+  <path d="M14 136Q2 132 11 124L41 116Q52 120 45 130Z"/>
+  <path d="M15 123Q-1 112 7 89Q15 76 22 98Q11 63 25 63Q31 63 38 87Q37 64 48 68Q57 71 48 97Q62 80 66 94Q66 110 40 117Z"/>
+  <path d="M22 98L24 103M50 96Q32 95 36 111" fill="none" stroke-width="3"/>
+  <!-- Microphone grille and yoke -->
+  <g transform="rotate(-16 127 127)">
+    <rect x="114" y="175" width="35" height="38" rx="10" fill="#ff6943"/>
+    <path d="M58 111V137A73 68 0 0 0 204 137V111H191V136A60 55 0 0 1 71 136V111Z"/>
+    <rect x="77" y="25" width="109" height="157" rx="52" fill="#191821"/>
+    <rect x="72" y="23" width="105" height="154" rx="51"/>
+    <path d="M76 58H111M83 45H112M95 33H114M138 58H172M137 45H166M136 33H154M80 151H167M91 164H155" fill="none" stroke-width="7"/>
+    <path d="M75 67H174M74 139H174" stroke-width="3"/>
+    <rect x="55" y="99" width="17" height="23" rx="7" fill="#ffda25"/>
+    <rect x="181" y="99" width="25" height="23" rx="8" fill="#ffda25"/>
+    <path d="M188 104V116" stroke-width="3"/>
+    <g fill="#191821" stroke="none">
+      <ellipse cx="115" cy="93" rx="7.5" ry="15"/>
+      <ellipse cx="147" cy="93" rx="7.5" ry="15"/>
+      <path d="M107 111Q128 121 154 109Q150 134 131 134Q115 134 107 111Z"/>
+    </g>
+    <path d="M122 129Q133 122 143 127Q134 136 122 129" fill="#ff6943" stroke="none"/>
+    <path d="M102 115L110 108M151 107L158 112" stroke-width="3.5"/>
+    <path d="M89 107L86 113M96 107L93 113M163 106L166 111" stroke="#ff6943" stroke-width="3.5"/>
+    <path d="M116 205Q85 175 85 202T115 218Q144 240 144 213T116 205Z" fill="#ff6943"/>
+    <circle cx="115" cy="211" r="9" fill="#ff6943"/>
+  </g>
+  <path d="M52 38L41 20M35 49L18 41M66 27L65 13M128 251L148 255M138 239L154 247" fill="none"/>
+</svg>

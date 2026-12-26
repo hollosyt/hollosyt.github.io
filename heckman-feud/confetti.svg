@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 900" fill="#191821">
+  <defs>
+    <path id="spark" d="M0-23Q2-3 17 0Q2 2 0 23Q-3 2-17 0Q-3-2 0-23"/>
+    <path id="twist" stroke-width="6" stroke-linecap="round" fill="none" d="M0 0C-29 31 23 52 19 25C16 1-21 38 4 66"/>
+    <path id="burst" fill="none" stroke-linecap="round" stroke-width="4" d="M0-21V-50M0 21V50M-21 0H-50M21 0H50M14 14L28 28M-14-14L-28-28M14-14L28-28M-14 14L-28 28M0-66V-67M-45-45L-46-46M45-45L46-46M0 66V67M-45 45L-46 46M45 45L46 46M-66 0H-67M66 0H67"/>
+  </defs>
+  <use xlink:href="#burst" transform="translate(219 110) rotate(12) scale(.89)" stroke="#191821"/>
+  <use xlink:href="#burst" transform="translate(1201 124) rotate(-10)" stroke="#191821"/>
+  <use xlink:href="#burst" transform="translate(53 792) rotate(-22) scale(.95)" stroke="#fff9e6"/>
+  <use xlink:href="#burst" transform="translate(1390 686) rotate(20) scale(.72)" stroke="#fff9e6"/>
+  <use xlink:href="#twist" transform="translate(61 181) rotate(-23)" stroke="#ffda25"/>
+  <use xlink:href="#twist" transform="translate(1367 271) rotate(26)" stroke="#191821"/>
+  <use xlink:href="#twist" transform="translate(108 578) rotate(23) scale(.8)" stroke="#191821"/>
+  <use xlink:href="#twist" transform="translate(1307 811) rotate(-31)" stroke="#ffda25"/>
+  <use xlink:href="#twist" transform="translate(977 24) rotate(-38) scale(.75)" stroke="#fff9e6"/>
+  <use xlink:href="#spark" transform="translate(356 173) scale(.8)"/>
+  <use xlink:href="#spark" transform="translate(458 78) scale(.6)"/>
+  <use xlink:href="#spark" transform="translate(1071 211) scale(.82)"/>
+  <use xlink:href="#spark" transform="translate(1315 170) scale(.6)"/>
+  <use xlink:href="#spark" transform="translate(96 463)"/>
+  <use xlink:href="#spark" transform="translate(1376 526)"/>
+  <use xlink:href="#spark" transform="translate(137 853) scale(.8)"/>
+  <use xlink:href="#spark" transform="translate(1145 825) scale(.65)"/>
+  <g fill="#fff9e6">
+    <use xlink:href="#spark" transform="translate(106 69)"/>
+    <use xlink:href="#spark" transform="translate(83 79) scale(.44)"/>
+    <use xlink:href="#spark" transform="translate(1368 96)"/>
+    <use xlink:href="#spark" transform="translate(125 334) scale(.83)"/>
+    <use xlink:href="#spark" transform="translate(1324 430) scale(.8)"/>
+    <use xlink:href="#spark" transform="translate(378 837) scale(.7)"/>
+    <path d="M341 65l6-9 21 16-5 8zM1133 222l14-18 7 6-13 18zM28 546l23 8-3 9-24-8zM1311 582l14-18 9 7-16 17z"/>
+  </g>
+  <g fill="#ffda25">
+    <path d="M104 141l9-5 11 21-9 5zM397 126l14-20 8 6-13 20zM1041 133l9-4 10 23-10 4zM1293 62l13-21 9 6-13 21zM1375 377l23-12 5 10-24 11zM34 395l15-22 9 6-15 22zM60 708l21-11 5 10-21 10zM248 807l10-4 11 23-10 4zM1385 760l16-15 7 7-16 15z"/>
+    <circle cx="283" cy="183" r="6"/><circle cx="1313" cy="235" r="6"/><circle cx="1078" cy="857" r="6"/><circle cx="111" cy="528" r="5"/>
+  </g>
+  <path d="M53 290l21 11-4 8-22-11zM1343 632l-19-14 5-7 19 13zM1353 190l18-19 7 7-19 18zM326 830l-16 19-7-7 16-18z"/>
+  <circle cx="57" cy="110" r="5"/><circle cx="316" cy="92" r="5"/><circle cx="48" cy="641" r="5"/><circle cx="1394" cy="451" r="5"/><circle cx="1086" cy="61" r="5"/><circle cx="1205" cy="852" r="5"/>
+</svg>

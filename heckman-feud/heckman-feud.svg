@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 660 342">
+  <title>Heckman Feud</title>
+  <defs>
+    <g id="heckman" transform="scale(.925 1)">
+      <path d="M0 0H32V43H48V0H80V117H48V72H32V117H0Z"/>
+      <path d="M87 0H158V26H119V44H152V70H119V91H159V117H87Z"/>
+      <path d="M245 48H213V31Q213 22 205 22T197 31V86Q197 95 205 95T213 86V68H245V85Q245 119 205 119T165 85V32Q165-2 205-2T245 32Z"/>
+      <path d="M252 0H283V45L302 0H336L310 54L337 117H301L283 67V117H252Z"/>
+      <path d="M342 0H381L392 54L404 0H442V117H414V54L401 117H383L370 54V117H342Z"/>
+      <path fill-rule="evenodd" d="M446 117L466 0H509L530 117H498L496 99H478L476 117ZM481 76H493L487 29Z"/>
+      <path d="M535 0H565L587 55V0H615V117H586L563 61V117H535Z"/>
+    </g>
+    <g id="feud" transform="translate(82 126) scale(1.25 1.17)">
+      <path d="M0 0H73V28H33V47H66V73H33V117H0Z"/>
+      <path d="M78 0H151V27H111V44H145V70H111V90H152V117H78Z"/>
+      <path d="M157 0H190V86Q190 95 198 95T206 86V0H239V85Q239 119 198 119T157 85Z"/>
+      <path fill-rule="evenodd" d="M245 0H285Q326 0 326 34V83Q326 117 285 117H245ZM278 26V91H283Q294 91 294 81V36Q294 26 283 26Z"/>
+    </g>
+    <g id="letters"><use xlink:href="#heckman"/><use xlink:href="#feud"/></g>
+  </defs>
+  <g transform="translate(65 60) rotate(-4) skewX(-10)" stroke="#191821" stroke-linejoin="round" fill="#191821">
+    <use xlink:href="#letters" x="-6" y="13" stroke-width="20"/>
+    <use xlink:href="#letters" x="-3" y="7" stroke-width="20"/>
+    <use xlink:href="#letters" stroke-width="20"/>
+    <use xlink:href="#heckman" stroke="none" fill="#fff9e6"/>
+    <use xlink:href="#feud" stroke="none" fill="#ffda25"/>
+    <g id="rays" stroke="none">
+      <path d="M54 165L7 136L-3 155Z M49 181L-11 178L-7 199Z M50 198L3 226L18 240Z"/>
+    </g>
+    <use xlink:href="#rays" transform="translate(575 0) scale(-1 1)"/>
+  </g>
+</svg>

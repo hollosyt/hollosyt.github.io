@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 320" stroke="#191821" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5" fill="#fff9e6">
+  <title>Celebrating party star</title>
+  <ellipse cx="157" cy="302" rx="101" ry="6" fill="#191821" stroke="none"/>
+  <path d="M124 193Q134 238 81 246M181 207Q205 225 213 264" fill="none" stroke-width="14"/>
+  <path d="M105 255Q87 251 86 230L74 233C59 190 27 209 36 230Q53 263 95 278Z"/>
+  <path d="M37 218Q48 249 97 272M86 230Q79 217 94 221L113 242Q124 259 105 255Q89 247 86 230Z"/>
+  <path d="M58 245Q63 239 56 222L73 236L85 232L103 255L96 268Z" fill="#191821"/>
+  <path d="M198 264L230 257Q245 269 242 292Q202 301 157 292C154 275 176 262 199 276Z"/>
+  <path d="M157 286Q186 292 242 286M199 264Q185 261 190 253L221 245Q237 246 229 258Z"/>
+  <path d="M239 284Q239 266 229 261L201 266L201 279L181 273Q192 279 191 288Z" fill="#191821"/>
+  <!-- Gloves and waving arms -->
+  <path d="M94 147Q50 184 35 141M214 150Q263 190 269 122" fill="none" stroke-width="12"/>
+  <path d="M53 152Q64 147 55 138L21 142Q13 154 24 156Z"/>
+  <path d="M52 138Q71 112 56 108L46 116Q40 101 21 104Q-2 108 13 119Q1 130 16 134Q12 143 26 143Z"/>
+  <path d="M13 119Q44 112 32 128L16 134M46 116Q36 127 46 133" fill="none" stroke-width="3.3"/>
+  <path d="M254 125Q240 118 250 111L283 116Q294 124 282 130Z"/>
+  <path d="M254 112C225 94 232 76 244 83L253 92C237 58 255 56 260 69L265 79C264 46 281 46 279 65L277 85Q292 60 295 84Q295 109 282 117Z"/>
+  <path d="M253 92Q266 90 266 103M277 85L275 91M265 79L265 84" fill="none" stroke-width="3.3"/>
+  <!-- Star and party hat -->
+  <g transform="rotate(12 150 146)">
+    <path d="M150 43Q156 43 161 55L187 105L245 116Q264 119 250 135L210 174L217 229Q220 250 201 241L150 215L97 241Q78 250 82 228L89 173L48 134Q34 118 56 115L113 105L139 53Q144 43 150 43Z" fill="#191821"/>
+    <path d="M146 36Q152 36 157 48L183 98L241 109Q260 112 246 128L206 167L213 222Q216 243 197 234L146 208L93 234Q74 243 78 221L85 166L44 127Q30 111 52 108L109 98L135 46Q140 36 146 36Z"/>
+    <path d="M106 92L149 10L184 91Q143 106 106 92Z" fill="#ff6943"/>
+    <path d="M120 66L164 45L171 61L112 82ZM135 38L156 26L150 15Z" stroke-width="3"/>
+    <circle cx="149" cy="14" r="12" fill="#ffda25"/>
+    <path d="M105 92Q146 103 185 91" fill="none" stroke-width="11"/>
+    <path d="M105 92Q146 103 185 91" fill="none" stroke="#ffda25" stroke-width="4"/>
+    <ellipse cx="113" cy="137" rx="7" ry="14" fill="#191821" stroke="none"/>
+    <path d="M147 137Q155 122 169 129M147 137L165 139" fill="none" stroke-width="5"/>
+    <path d="M123 165Q150 175 162 152M157 150L166 154" fill="none"/>
+    <path d="M97 148L93 155M104 149L100 156M169 145L165 150M176 145L172 151" stroke="#ff6943" stroke-width="3.5"/>
+    <path d="M126 162L41 170L41 192L126 168Z" fill="#ff6943"/>
+    <path d="M53 169L64 185M70 168L79 180M85 167L93 176"/>
+    <path d="M47 170C41 146 9 162 22 185Q30 198 48 190Q55 182 47 170Z" fill="#ffda25"/>
+    <path d="M46 188C61 161 22 151 21 174Q21 188 36 183Q43 178 34 174" fill="none" stroke-width="3"/>
+  </g>
+  <path d="M218 61L233 45M230 76L246 70M201 49L207 34M135 244L148 232M145 253L159 238" fill="none"/>
+</svg>
