@@ -1,11 +1,22 @@
-// Retire the old offline app so bookmarks reach the corrected URL on the next visit.
-// Keep cached assets available until any open game windows have closed.
-self.addEventListener('activate', event => {
-  event.waitUntil((async () => {
-    const prefix = 'heckman-feud:' + self.registration.scope + ':';
-    for (const key of await caches.keys()) {
-      if (key.startsWith(prefix)) await caches.delete(key);
-    }
-    await self.registration.unregister();
-  })());
+// Replace the old cache-first worker without reloading a game in progress.
+self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
+self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return;
+  if (request.mode === 'navigate') {
+    // The redirect page preserves the host/display hash. Let future visits go directly to it.
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request, {cache: 'reload'});
+        if (response.ok) await self.registration.unregister();
+        return response;
+      } catch {
+        return caches.match(new URL('index.html', self.registration.scope));
+      }
+    })());
+  } else {
+    event.respondWith(caches.match(request).then(cached => cached || fetch(request)));
+  }
 });
