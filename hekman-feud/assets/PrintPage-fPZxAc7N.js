@@ -1,4 +1,4 @@
-import{F as e,P as t,_t as n,g as r,mt as i,r as a,vt as o,w as s}from"./index-gQLm9xoh.js";var c=o(n(),1),l=a(),u=`
+import{F as e,P as t,_t as n,g as r,mt as i,r as a,vt as o,w as s}from"./index-CMhLE5DO.js";var c=o(n(),1),l=a(),u=`
 .print { background: white; color: #111; font-family: 'Inter Variable', system-ui, sans-serif; padding: 24px 32px; min-height: 100%; }
 .print h1 { font-size: 22px; margin-bottom: 4px; }
 .print h2 { font-size: 15px; margin: 22px 0 8px; text-transform: uppercase; letter-spacing: .08em; border-bottom: 2px solid #111; padding-bottom: 4px; }
