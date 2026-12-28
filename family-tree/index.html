@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-laZ+g58Ol2XqqhC88R4EURFZl3XeZJ/udIAb9ZsGGMU='; base-uri 'none'; form-action 'none'">
+<title>Hollosy Family Tree: fan chart</title>
+<link rel="icon" href="data:,">
+<style>
+:root { color-scheme:light dark; --bg:#f8fafc; --panel:#fff; --box:#f1f5f9; --text:#0f172a; --muted:#526074; --border:#cbd5e1; --accent:#0369a1;
+  --c0:#64748b; --c1:#2370cd; --c2:#d95a1a; --c3:#00927a; --c4:#a238a0; --tint:15%; --tint-weak:7%; }
+@media screen and (prefers-color-scheme:dark) {
+  :root { --bg:#0f172a; --panel:#1e293b; --box:#0f172a; --text:#f8fafc; --muted:#a3b1c6; --border:#334155; --accent:#38bdf8;
+    --c0:#94a3b8; --c1:#338ced; --c2:#e76624; --c3:#00a888; --c4:#c65fc0; --tint:32%; --tint-weak:15%; }
+}
+* { box-sizing:border-box; }
+html, body { height:100%; }
+body { margin:0; display:flex; flex-direction:column; height:100dvh; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
+header { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; padding:10px 16px; background:var(--panel); border-bottom:1px solid var(--border); }
+h1 { margin:0; font-size:1.1rem; }
+.controls { display:flex; gap:8px; }
+button { font:inherit; font-size:.85rem; min-height:36px; min-width:36px; padding:6px 10px; color:var(--text); background:var(--box); border:1px solid var(--border); border-radius:8px; cursor:pointer; }
+button:hover { border-color:var(--accent); }
+button:focus-visible, a:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+.legend { display:flex; flex-wrap:wrap; gap:4px 28px; padding:8px 16px; font-size:.8rem; border-bottom:1px solid var(--border); }
+.legend ul { display:flex; flex-wrap:wrap; gap:4px 16px; margin:0; padding:0; list-style:none; }
+.legend li { display:flex; align-items:center; gap:6px; }
+.legend svg { flex:none; width:24px; height:14px; }
+main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 360px; }
+#chart { position:relative; min-height:0; overflow:hidden; }
+#fan { display:block; width:100%; height:100%; touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none; }
+#fan.dragging { cursor:grabbing; }
+#zoom { transform-origin:0 0; }
+
+.line0 { --c:var(--c0); } .line1 { --c:var(--c1); } .line2 { --c:var(--c2); } .line3 { --c:var(--c3); } .line4 { --c:var(--c4); }
+.shape { stroke:var(--c); stroke-width:var(--w,2); fill:color-mix(in srgb, var(--c) var(--tint), var(--panel)); }
+.Published .shape { stroke-dasharray:calc(var(--w,2)*3.5) calc(var(--w,2)*2); }
+.Family .shape { stroke-dasharray:0 calc(var(--w,2)*2); stroke-linecap:round; }
+.Published .shape, .Family .shape { fill:color-mix(in srgb, var(--c) var(--tint-weak), var(--panel)); }
+.living .shape { stroke:none; }
+.gap .shape { fill:none; stroke:color-mix(in srgb, var(--muted) 55%, transparent); stroke-width:calc(var(--w,2)*.5); stroke-dasharray:none; }
+.seg .muted { fill:color-mix(in srgb, var(--text) 75%, var(--panel)); }
+.gap text, .muted { fill:var(--muted); color:var(--muted); }
+.seg { cursor:pointer; outline:none; }
+.seg text { pointer-events:none; } .seg .name { fill:var(--text); }
+.seg .name { font-weight:600; } .seg.gap .name { font-weight:400; fill:var(--muted); }
+.lit .shape { fill:color-mix(in srgb, var(--c) 48%, var(--panel)); }
+.seg.lit text { fill:var(--text); }
+.gap.lit .shape { fill:color-mix(in srgb, var(--c0) 25%, var(--panel)); }
+.chosen .shape { stroke:var(--text); stroke-width:calc(var(--w,2)*1.8); stroke-dasharray:none; }
+.seg:focus-visible .shape { stroke:var(--accent); stroke-width:calc(var(--w,2)*2.4); stroke-dasharray:none; }
+.seg .pill { fill:var(--panel); stroke:color-mix(in srgb, var(--c) 45%, var(--panel)); }
+.seg .bend { fill:none; stroke-linecap:round; stroke:var(--panel); } .seg .bend.edge { stroke:color-mix(in srgb, var(--c) 45%, var(--panel)); }
+.seg .from { fill:var(--text); } .seg .pill, .seg .bend, .seg use { pointer-events:none; }
+
+#panel { overflow:auto; padding:16px; background:var(--panel); border-left:1px solid var(--border); font-size:.9rem; line-height:1.45; overflow-wrap:anywhere; }
+#panel h2 { margin:0; font-size:1.1rem; }
+#panel h3 { margin:16px 0 4px; font-size:.85rem; }
+#panel p { margin:4px 0; }
+#panel a { color:var(--accent); }
+.top { display:flex; gap:8px; align-items:flex-start; justify-content:space-between; }
+.fact { margin:8px 0; padding:9px; background:var(--box); border:1px solid var(--border); border-radius:8px; }
+.fact .source { font-size:.82rem; color:var(--muted); }
+.badge { float:right; margin-left:8px; padding:2px 7px; border-radius:999px; font-size:.72rem; font-weight:600; }
+.badge.Document { background:#14532d; color:#bbf7d0; } .badge.Published { background:#1e3a8a; color:#bfdbfe; } .badge.Family { background:#78350f; color:#fde68a; }
+.people { display:flex; flex-wrap:wrap; gap:6px; }
+.people button { text-align:left; }
+
+@media (max-width:900px) {
+  main { grid-template-columns:minmax(0,1fr); }
+  header, .legend { padding:8px 12px; }
+  header { gap:8px; }
+  h1 { font-size:1rem; }
+  .controls { gap:6px; }
+  .legend { gap:6px 16px; font-size:.75rem; }
+  .legend ul { gap:2px 12px; }
+  #panel { display:none; }
+  .open #panel { display:block; position:fixed; z-index:5; left:0; right:0; bottom:0; max-height:50dvh; border:0; border-top:1px solid var(--border); border-radius:14px 14px 0 0; box-shadow:0 -6px 24px #0004; }
+}
+@page { size:landscape; margin:10mm; }
+@media print {
+  * { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+  html, body { height:auto; background:#fff; }
+  body { display:block; }
+  .controls, #panel { display:none !important; }
+  header, .legend { padding:0 0 3mm; border:0; background:none; }
+  main { display:block; }
+  #fan { height:150mm; }
+  #zoom { transform:none !important; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Hollosy Family Tree</h1>
+  <div class="controls">
+    <button id="out" type="button" aria-label="Zoom out">−</button>
+    <button id="in" type="button" aria-label="Zoom in">+</button>
+    <button id="reset" type="button">Whole chart</button>
+  </div>
+</header>
+<div class="legend">
+  <ul id="lines" aria-label="Colours"></ul>
+  <ul id="outlines" aria-label="Outlines"></ul>
+  <ul id="origins" aria-label="Birthplace badges"></ul>
+</div>
+<main>
+  <div id="chart">
+    <svg id="fan" role="group" aria-label="Fan chart" preserveAspectRatio="xMidYMid meet"><g id="zoom"><g id="art"></g></g></svg>
+    <noscript>This chart needs JavaScript to be drawn.</noscript>
+  </div>
+  <aside id="panel" aria-label="Details" aria-live="polite"></aside>
+</main>
+<script type="application/json" id="data">[{"n":1,"name":"Tim","living":true},{"n":2,"name":"Tim’s father","living":true},{"n":3,"name":"Tim’s mother","living":true},{"n":4,"name":"Charles Hollosy","years":"1924–2021","facts":[{"label":"Born","date":"11 Oct 1924","place":"Brooklyn, NY","source":"Family MyHeritage entry; no source attached","level":"Family"},{"label":"Died","date":"10 Aug 2021","place":"St. Marys, GA","source":"Family MyHeritage entry; no source attached","level":"Family"}],"support":"Family","proven":true,"from":{"flag":"US","label":"New York"},"siblings":["Bertha Hollosy"]},{"n":5,"name":"Mary Ellen Probasco","years":"1926–2016","facts":[{"label":"Born","date":"1926","place":"USA","source":"Family MyHeritage entry; no source attached","level":"Family"},{"label":"Died","date":"2016","source":"Family MyHeritage entry; no source attached","level":"Family"}],"support":"Family","proven":true,"from":{"flag":"US","label":"USA"}},{"n":6,"name":"Robert Klinkel","years":"1925–2007","facts":[{"label":"Born","date":"16 Jul 1925","place":"Michigan","source":"Albion District Library obituary index","url":"http://www.albionlibrary.org/local-history/obituary-database/obituaries-listing/","level":"Published"},{"label":"Died","date":"11 Apr 2007","source":"Albion District Library obituary index","url":"http://www.albionlibrary.org/local-history/obituary-database/obituaries-listing/","level":"Published"}],"support":"Published","proven":true,"from":{"flag":"US","label":"Michigan"},"doubts":"In the 1950 census at Albion, Michigan, with his wife Dorcas and father Milton. His mother is not named there.","missing_document":"His 2007 obituary, from the Albion District Library"},{"n":7,"name":"Dorcas Neumann","years":"1930–2010","facts":[{"label":"Born","date":"20 Mar 1930","place":"Michigan","source":"Albion District Library obituary index","url":"http://www.albionlibrary.org/local-history/obituary-database/obituaries-listing/","level":"Published"},{"label":"Died","date":"18 Sep 2010","source":"Albion District Library obituary index","url":"http://www.albionlibrary.org/local-history/obituary-database/obituaries-listing/","level":"Published"}],"support":"Published","proven":true,"from":{"flag":"US","label":"Michigan"},"doubts":"Klinkel is her married name; she was born Neumann. Her brother's 2007 obituary names her and gives the same parents as this tree.","missing_document":"Her 2010 obituary, from the Albion District Library"},{"n":8,"name":"Charles John Michael Hollosy","years":"1900–1993","facts":[{"label":"Born","date":"1 Jan 1900","place":"Budapest, Hungary","source":"Petition for naturalization 81354, US District Court, Brooklyn (1927)","url":"https://catalog.archives.gov/id/122882004?objectPage=276","level":"Document"},{"label":"Died","date":"2 Apr 1993","place":"Linden, NJ","source":"Social Security Death Index (place from the family’s MyHeritage entry)","url":"https://www.familysearch.org/ark:/61903/1:1:VSJG-LMF","level":"Published"}],"support":"Document","proven":true,"from":{"flag":"Hungary","label":"Hungary"},"doubts":"Born 1 Jan 1900 in Budapest by his own sworn statements (1924 and 1927). The Barbarossa list of 15 Aug 1906 shows him at 6, travelling with his cousin Rózsa, 16, from Nagyfödémes to his father János in New York. That village is where his parents married, so check its register as well as Budapest's.","missing_document":"Birth register, Jan 1900: Budapest, or Nagyfödémes (now Veľké Úľany, Slovakia)"},{"n":9,"name":"Pauline Kopcsay","years":"1902–1996","facts":[{"label":"Born","date":"2 Apr 1902","place":"526 East 6th St, Manhattan, New York","source":"New York City birth certificate 14551 (1902)","url":"https://a860-historicalvitalrecords.nyc.gov/view/1373510","level":"Document"},{"label":"Died","date":"1996","place":"Linden, NJ","source":"Family MyHeritage entry; no source attached","level":"Family"}],"support":"Document","proven":true,"from":{"flag":"US","label":"New York"},"doubts":"Registered as 'Bavlina Bety Kopcaj'. Her mother died when she was four; the Ethel in the 1920 household is her stepmother.","siblings":["Ethel Kopcsay"]},{"n":10,"name":"Andrew Hiram Probasco","years":"1899–1957","facts":[{"label":"Born","date":"2 Jun 1899","place":"St. Louis, MO","source":"Family MyHeritage entry; no source attached","level":"Family"},{"label":"Died","date":"9 Sep 1957","place":"San Bernadino, California","source":"Family MyHeritage entry; no source attached","level":"Family"}],"support":"Family","proven":false,"from":{"flag":"US","label":"Missouri"},"siblings":["Rosalie Margaret Probasco","Margaret M. Probasco"]},{"n":11,"name":"Mary Agnes McGill","years":"1899–1959","facts":[{"label":"Born","date":"14 Apr 1899","place":"Cameron, Clinton, MO","source":"Family MyHeritage entry; no source attached","level":"Family"},{"label":"Died","date":"21 Oct 1959","place":"Ann Arbor, MI","source":"Family MyHeritage entry; no source attached","level":"Family"}],"support":"Family","proven":false,"from":{"flag":"US","label":"Missouri"},"siblings":["McGill"]},{"n":12,"name":"Milton E. Klinkel","years":"1883–1962","facts":[{"label":"Born","date":"28 Jan 1883","place":"Butler, Indiana","source":"Find a Grave, compiled by an Albion historian","url":"https://www.findagrave.com/memorial/12775706/milton-e-klinkel","level":"Published"},{"label":"Married","date":"8 Apr 1907","place":"Van Wert, Ohio","source":"Van Wert County marriage records 1904-1908, p. 417","url":"https://www.familysearch.org/ark:/61903/3:1:9392-S5QC-S4","level":"Document"},{"label":"Died","date":"12 Feb 1962","source":"Find a Grave, compiled by an Albion historian","url":"https://www.findagrave.com/memorial/12775706/milton-e-klinkel","level":"Published"}],"support":"Document","proven":true,"from":{"flag":"US","label":"Indiana"},"occupation":"Photographer, theater owner, salesman","doubts":"His 1907 marriage licence names his parents and gives the same birthday. The 1950 census confirms he was Robert's father."},{"n":13,"name":"Goldie Stuller","years":"1887–1930","facts":[{"label":"Born","date":"25 Jan 1887","place":"Steuben County, Indiana","source":"Her marriage licence, Van Wert County, Ohio, 3 Apr 1907","url":"https://www.familysearch.org/ark:/61903/3:1:9392-S5QC-S4","level":"Document"},{"label":"Married","date":"8 Apr 1907","place":"Van Wert, Ohio","source":"Van Wert County marriage records 1904-1908, p. 417","url":"https://www.familysearch.org/ark:/61903/3:1:9392-S5QC-S4","level":"Document"},{"label":"Died","date":"17 Nov 1930","place":"Near Crystal Falls, Iron County, Michigan","source":"Butler Record Herald, 20 Nov 1930, and Escanaba Daily Press, 18 Nov 1930","url":"https://archive.org/details/butlerweeklyreco00unse_1/page/n61","level":"Published"}],"support":"Document","proven":true,"from":{"flag":"US","label":"Indiana"},"doubts":"Her 1907 licence and her death certificate both name her parents. The certificate gives a different birth date, 14 Jan 1890, and says she died on 16 November; the newspapers say early on the 17th.","missing_document":"Albion Evening Recorder, 17 Nov 1930"},{"n":14,"name":"Erdman Theordore Neumann","years":"1875–1950","facts":[{"label":"Born","date":"7 Jul 1875","place":"Germany","source":"Find a Grave, compiled by an Albion historian","url":"https://www.findagrave.com/memorial/11417803/erdman-theodore-neumann","level":"Published"},{"label":"Married","date":"6 Jul 1913","place":"Hilltop, Fayette, West Virginia","source":"Albion Evening Recorder, 30 Aug 1950 (index)","url":"https://www.familysearch.org/ark:/61903/1:1:XH9Y-SPYK","level":"Published"},{"label":"Died","date":"29 Aug 1950","place":"Albion, Calhoun, Michigan","source":"Michigan death certificate (index)","url":"https://www.familysearch.org/ark:/61903/1:1:KFHQ-N2Q","level":"Published"}],"support":"Published","proven":true,"from":{"flag":"Germany","label":"Germany"},"doubts":"Came from Germany in 1903 or 1906 (censuses differ). A cemetery page dates the marriage to 1914; his 1950 obituary says 1913. The family also used 'Newman'. The 1930 census lists Dorcas in his household.","missing_document":"Naturalization file (should name his home town in Germany)"},{"n":15,"name":"Hazel Teresa Romm","years":"1892–1974","facts":[{"label":"Born","date":"5 May 1892","place":"Russia or Germany (sources differ)","source":"Find a Grave, compiled by an Albion historian","url":"https://www.findagrave.com/memorial/11417811/theresa-neumann","level":"Published"},{"label":"Married","date":"6 Jul 1913","place":"Hilltop, Fayette, West Virginia","source":"Albion Evening Recorder, 30 Aug 1950 (index)","url":"https://www.familysearch.org/ark:/61903/1:1:XH9Y-SPYK","level":"Published"},{"label":"Died","date":"12 Jun 1974","place":"Albion, Calhoun, Michigan","source":"Find a Grave, compiled by an Albion historian","url":"https://www.findagrave.com/memorial/11417811/theresa-neumann","level":"Published"}],"support":"Published","proven":true,"from":{"flag":"?","label":"Russia or Germany"},"doubts":"The 1920 and 1930 censuses say she was born in Russia; her father said Germany. That fits a German family living in the Russian Empire, but no record says so. One index gives 1882, but her census ages fit 1892.","missing_document":"Marriage record, Fayette County, West Virginia, 1913-14 (may name her parents)"},{"n":16,"name":"John Hollosy","years":"1870–1957","facts":[{"label":"Born","date":"5 Feb 1870","place":"Nagyfödémes, Pozsony, Hungary (now Veľké Úľany, Slovakia)","source":"Baptism register, Nagyfödémes, 1870, no. 11 (baptised 6 Feb)","url":"https://www.familysearch.org/ark:/61903/3:1:939F-B198-S2","level":"Document"},{"label":"Married","date":"13 Feb 1895","place":"Nagyfödémes, Pozsony, Hungary (now Veľké Úľany, Slovakia)","source":"Marriage register, Nagyfödémes, 1895, no. 6","url":"https://www.familysearch.org/ark:/61903/3:1:939F-B196-K4","level":"Document"},{"label":"Died","date":"Nov 1957","source":"Find a Grave index; Saint Gertrude Cemetery, Colonia, New Jersey","url":"https://www.familysearch.org/ark:/61903/1:1:QVLJ-TDG1","level":"Published"}],"support":"Document","proven":true,"from":{"flag":"Hungary","label":"Hungary"},"doubts":"János Hollósi in Hungary. The family tree said 1871; his baptism says February 1870. In the US by 1902 or 1903, before his wife and son. Matched to the village by his son's 1906 passenger list, his wife's name and age, and a daughter's 1941 death record.","missing_document":"New Jersey death certificate, Nov 1957"},{"n":17,"name":"Bertha Markovics","years":"c. 1874–1959","facts":[{"label":"Born","date":"about 1874","place":"Hungary","source":"Aged 21 at her marriage, Nagyfödémes, 13 Feb 1895","url":"https://www.familysearch.org/ark:/61903/3:1:939F-B196-K4","level":"Document"},{"label":"Married","date":"13 Feb 1895","place":"Nagyfödémes, Pozsony, Hungary (now Veľké Úľany, Slovakia)","source":"Marriage register, Nagyfödémes, 1895, no. 6","url":"https://www.familysearch.org/ark:/61903/3:1:939F-B196-K4","level":"Document"},{"label":"Died","date":"Jul 1959","source":"Find a Grave index; Saint Gertrude Cemetery, Colonia, New Jersey","url":"https://www.familysearch.org/ark:/61903/1:1:QVLJ-TDL1","level":"Published"}],"support":"Document","proven":true,"from":{"flag":"Hungary","label":"Hungary"},"doubts":"Berta in Hungary. A daughter's 1941 New York death record gives her maiden name as 'Matkovic'. Came to New York between 1903 and 1905, before her son.","missing_document":"Her baptism, about 1874, Nagyfödémes"},{"n":18,"name":"Nicholas Kopcsay","years":"c. 1868–1924","facts":[{"label":"Born","date":"about 1868","place":"Tőketerebes, Zemplén, Hungary (now Trebišov, Slovakia)","source":"New York City marriage certificate 7475 (1894)","url":"https://a860-historicalvitalrecords.nyc.gov/view/7791844","level":"Document"},{"label":"Died","date":"6 Feb 1924","place":"514 East 17th St, Manhattan, New York","source":"New York City death certificate 3740 (1924)","url":"https://a860-historicalvitalrecords.nyc.gov/view/5671093","level":"Document"}],"support":"Document","proven":true,"from":{"flag":"Hungary","label":"Hungary"},"occupation":"Blacksmith","doubts":"Records disagree on his birth: 15 May 1870 on his death certificate, but his stated ages in 1894, 1899 and 1902 point to 1867-68. Married three times: Mary Najda (1894), Veronika Stefan (by 1902), and Ethel (by 1920).","missing_document":"Baptism at Tőketerebes, about 1867-70, and his marriage to Veronika Stefan, about 1899-1902"},{"n":19,"name":"Veronika Stefan","years":"c. 1879–1907","facts":[{"label":"Born","date":"about 1879","place":"Hungary","source":"New York City death certificate 1285, Bronx (1907)","url":"https://a860-historicalvitalrecords.nyc.gov/view/4502901","level":"Document"},{"label":"Died","date":"6 Mar 1907","place":"North Brother Island, Bronx, New York","source":"New York City death certificate 1285, Bronx (1907)","url":"https://a860-historicalvitalrecords.nyc.gov/view/4502901","level":"Document"}],"support":"Document","proven":true,"from":{"flag":"Hungary","label":"Hungary"},"doubts":"Maiden name written 'Stipan' in 1902 and 'Stefan' in 1904 and 1907. In the US nine years by 1907, so arrived about 1898.","missing_document":"Marriage to Nicholas Kopcsay, about 1899-1902 (should name her home town)"},{"n":20,"name":"Andrew Hiram Probasco","years":"1873–1925","facts":[{"label":"Born","date":"8 Oct 1873","place":"St. Louis, Missouri","source":"Missouri death certificate 22638 (1925)","url":"https://www.sos.mo.gov/images/archives/deathcerts/1925/1925_00024555.PDF","level":"Document"},{"label":"Married","date":"1896","source":"MyHeritage discovery from one online tree (Merry A. Kelly, 'Kelly Web Site')","level":"Published"},{"label":"Died","date":"26 Jul 1925","place":"St. Louis, Missouri","source":"Missouri death certificate 22638 (1925)","url":"https://www.sos.mo.gov/images/archives/deathcerts/1925/1925_00024555.PDF","level":"Document"}],"support":"Document","proven":false,"from":{"flag":"US","label":"Missouri"},"occupation":"Mechanical engineer","doubts":"The online tree says 11 Oct 1873; the certificate says 8 Oct, and the stated age agrees.","siblings":["Laura Probasco","Bernard Probasco","Rosa Probasco","Bertha Probasco","Charles Probasco","Solomon Probasco","Mary Probasco"]},{"n":21,"name":"Rosana Tracy","years":"1879–1939","facts":[{"label":"Born","date":"5 Apr 1879","place":"St. Louis, Missouri","source":"Missouri death certificate 41664 (1939)","url":"https://www.sos.mo.gov/images/archives/deathcerts/1939/1939_00041567.PDF","level":"Document"},{"label":"Married","date":"1896","source":"MyHeritage discovery from one online tree (Merry A. Kelly, 'Kelly Web Site')","level":"Published"},{"label":"Died","date":"16 Dec 1939","place":"St. Louis, Missouri","source":"Missouri death certificate 41664 (1939)","url":"https://www.sos.mo.gov/images/archives/deathcerts/1939/1939_00041567.PDF","level":"Document"}],"support":"Document","proven":false,"from":{"flag":"US","label":"Missouri"}},{"n":22,"name":"John Francis McGill","years":"1862–1935","facts":[{"label":"Born","date":"9 Sep 1862","place":"Hartford, Connecticut","source":"Missouri death certificate 6254 (1935)","url":"https://www.sos.mo.gov/images/archives/deathcerts/1935/1935_00006398.PDF","level":"Document"},{"label":"Married","date":"1896","place":"Missouri, USA","source":"MyHeritage discovery from one online tree (Merry A. Kelly, 'Kelly Web Site')","level":"Published"},{"label":"Died","date":"22 Feb 1935","place":"Maryville, Nodaway, Missouri","source":"Missouri death certificate 6254 (1935)","url":"https://www.sos.mo.gov/images/archives/deathcerts/1935/1935_00006398.PDF","level":"Document"}],"support":"Document","proven":false,"from":{"flag":"US","label":"Connecticut"},"occupation":"Groceryman"},{"n":23,"name":"Ellen J Donovan","years":"1870–1919","facts":[{"label":"Born","date":"13 Jan 1870","place":"Missouri, United States","source":"MyHeritage discovery from one online tree (Merry A. Kelly, 'Kelly Web Site')","level":"Published"},{"label":"Married","date":"1896","place":"Missouri, USA","source":"MyHeritage discovery from one online tree (Merry A. Kelly, 'Kelly Web Site')","level":"Published"},{"label":"Died","date":"1 Sep 1919","place":"St. Louis, Missouri","source":"Missouri death certificate 28575 (1919)","url":"https://www.sos.mo.gov/images/archives/deathcerts/1919/1919_00029971.PDF","level":"Document"}],"support":"Document","proven":false,"from":{"flag":"US","label":"Missouri"},"doubts":"Born 13 Jan 1870 in the online tree, 13 Jan 1871 on the certificate.","missing_document":"1870 census image, Macon, Missouri"},{"n":24,"name":"Francis Klinkel","years":"c. 1840–1924","facts":[{"label":"Born","date":"about 1840","place":"Ohio","source":"Aged 30 in the 1870 census, Springfield Township, Richland County, Ohio","url":"https://www.familysearch.org/ark:/61903/3:1:S3HT-DYKZ-9JG","level":"Document"},{"label":"Married","date":"Jan 1882","place":"DeKalb County, Indiana","source":"Marriage licences, Auburn Courier, about 20 Jan 1882","url":"https://archive.org/details/auburncourier18800unse/page/n870","level":"Published"},{"label":"Died","date":"2 Feb 1924","place":"North of Butler, DeKalb, Indiana","source":"Obituary, Butler Weekly Record, 7 Feb 1924","url":"https://archive.org/details/butlerweeklyreco00unse/page/n458","level":"Published"}],"support":"Document","proven":true,"from":{"flag":"US","label":"Ohio"},"doubts":"Also called Frank, and spelled Klinkle. Catherine was his second wife: the first was Katharine Easly, sister of his brother-in-law John Easly, which explains why Viola was called a half-sister.","missing_document":"Baptism, about Sept 1840, Ohio: probably Wayne County, where a sister was born in 1844"},{"n":25,"name":"Catherine Neidig","years":"1861–1943","facts":[{"label":"Born","date":"May 1861","place":"Indiana","source":"Aged 19 in the 1880 census; day and month from her death certificate (index)","url":"https://www.familysearch.org/ark:/61903/1:1:KFHQ-X9W","level":"Published"},{"label":"Died","date":"6 Dec 1943","place":"Albion, Calhoun, Michigan","source":"Michigan death certificate (index)","url":"https://www.familysearch.org/ark:/61903/1:1:KFHQ-X9W","level":"Published"}],"support":"Published","proven":true,"from":{"flag":"US","label":"Indiana"},"doubts":"Also spelled Neidic. Her death certificate says 15 May 1860, but her parents had no child in the 1860 census and she was 19 in 1880, so 1861 is more likely.","missing_document":"Her obituary, Albion, Dec 1943"},{"n":26,"name":"Delmer C. Stuller","years":"b. c. 1855","facts":[{"label":"Born","date":"about 1855","place":"Ohio","source":"Aged 15 in the 1870 census, Florence Township, Williams County, Ohio","url":"https://www.familysearch.org/ark:/61903/3:1:S3HT-6QYQ-D2P","level":"Published"},{"label":"Married","date":"21 Oct 1876","place":"Steuben County, Indiana","source":"Steuben County marriage index","url":"https://www.familysearch.org/ark:/61903/1:1:K3LN-5VF","level":"Published"}],"support":"Published","proven":true,"from":{"flag":"US","label":"Ohio"},"doubts":"Also Dalmer or 'Del C.'. An online tree gives 21 Aug 1855 to 22 Apr 1942, buried at Hamilton, Indiana; I have not seen a record of either date. Goldie's 1930 report says her father was living.","missing_document":"Indiana death certificate, Steuben County, about April 1942"},{"n":27,"name":"Bessie F. Freed","years":"b. c. 1853","facts":[{"label":"Born","date":"about 1853","place":"Ohio","source":"1880 census, Edon, Williams County, Ohio (index)","url":"https://www.familysearch.org/ark:/61903/1:1:M838-Z31","level":"Published"},{"label":"Married","date":"21 Oct 1876","place":"Steuben County, Indiana","source":"Steuben County marriage index","url":"https://www.familysearch.org/ark:/61903/1:1:K3LN-5VF","level":"Published"}],"support":"Published","proven":true,"from":{"flag":"US","label":"Ohio"},"doubts":"Also Betsy. An online tree gives 13 Apr 1853 to 5 Apr 1925; I have not seen a record of either date.","missing_document":"Indiana death certificate, Steuben County, about April 1925"},{"n":28,"name":"Emil Neumann","years":"","facts":[],"support":"Family","proven":false,"from":{"flag":"?","label":"Unknown"},"doubts":"Named on Erdman's 1950 Michigan death certificate (index, as 'Email Neumann'). No German record seen, so probable, not proven.","missing_document":"Erdman's naturalization file, then the German baptism, July 1875"},{"n":29,"name":"Johanna (surname unknown)","years":"","facts":[],"support":"Family","proven":false,"from":{"flag":"?","label":"Unknown"},"doubts":"'Joanne' on Erdman's 1950 Michigan death certificate (index). Johanna is the likely German form. Probable, not proven.","missing_document":"Erdman's German baptism, July 1875"},{"n":30,"name":"Emil Romm","years":"1862–1939","facts":[{"label":"Born","date":"26 Mar 1862","place":"Germany","source":"Find a Grave index (birthplace from the 1920 census)","url":"https://www.familysearch.org/ark:/61903/1:1:QVGN-QW17","level":"Published"},{"label":"Died","date":"25 Apr 1939","place":"Hill Top, Fayette, West Virginia","source":"West Virginia death record (index)","url":"https://www.familysearch.org/ark:/61903/1:1:NMNJ-8VM","level":"Published"}],"support":"Published","proven":false,"from":{"flag":"Germany","label":"Germany"},"doubts":"A farmer. In 1920 he lived next door to Erdman and Hazel at Fayetteville. A cemetery page names him as her father, but no original record says it outright: probable. A second memorial gives 1863.","missing_document":"Hazel's marriage record, Fayette County, West Virginia, July 1913"},{"n":31,"name":"Mary Gutzke","years":"b. c. 1866","facts":[{"label":"Born","date":"about 1866","source":"Aged 53 in the 1920 census (index)","url":"https://www.familysearch.org/ark:/61903/1:1:MNLC-PBR","level":"Published"}],"support":"Published","proven":false,"from":{"flag":"?","label":"Unknown"},"doubts":"Emil's wife. Spelled Gutzke on a daughter's 1897 birth record, Gooch on Emil's 1939 death record and Gloutski on a cemetery page. Hazel's mother is probably her, not proven.","missing_document":"Hazel's marriage record, Fayette County, West Virginia, July 1913"},{"n":32,"name":"János Hollósi","years":"","facts":[],"support":"Family","proven":true,"from":{"flag":"?","label":"Unknown"},"doubts":"Named as John's father in both his baptism (1870) and his marriage (1895). Other children baptised at Nagyfödémes include Veron (1872), Alajos (1874) and Bertha (1878).","missing_document":"His marriage to Katalin Maródi, before 1870, Nagyfödémes"},{"n":33,"name":"Katalin Maródi","years":"","facts":[],"support":"Family","proven":true,"from":{"flag":"?","label":"Unknown"},"doubts":"Called Kati, or Catharina in Latin; one entry spells her Marócsi. Named as John's mother in both his baptism (1870) and his marriage (1895).","missing_document":"Her marriage to János Hollósi, before 1870, Nagyfödémes"},{"n":34,"name":"Mihály Markovics","years":"","facts":[],"support":"Family","proven":true,"from":{"flag":"?","label":"Unknown"},"doubts":"Named in Bertha's 1895 marriage entry. A daughter Éva was baptised to the same couple in 1891.","missing_document":"Bertha's baptism, about 1874, Nagyfödémes"},{"n":35,"name":"Mária Bartalos","years":"","facts":[],"support":"Family","proven":true,"from":{"flag":"?","label":"Unknown"},"doubts":"Named in Bertha's 1895 marriage entry. A daughter Éva was baptised to the same couple in 1891.","missing_document":"Bertha's baptism, about 1874, Nagyfödémes"},{"n":36,"name":"John Kopcsay","years":"","facts":[{"label":"Born","place":"Hungary","source":"New York City death certificate 3740 (1924)","url":"https://a860-historicalvitalrecords.nyc.gov/view/5671093","level":"Document"}],"support":"Document","proven":true,"from":{"flag":"Hungary","label":"Hungary"},"doubts":"Named the same way on both his son's 1894 marriage and 1924 death certificates."},{"n":37,"name":"Barbara Ockasy","years":"","facts":[{"label":"Born","place":"Hungary","source":"New York City death certificate 3740 (1924)","url":"https://a860-historicalvitalrecords.nyc.gov/view/5671093","level":"Document"}],"support":"Document","proven":true,"from":{"flag":"Hungary","label":"Hungary"},"doubts":"Named on both her son's 1894 marriage and 1924 death certificates, but the surname spelling is uncertain (1894 looks like 'Ocskassy')."},{"n":38,"name":"Andrew Stefan","years":"","facts":[{"label":"Born","place":"Hungary","source":"New York City death certificate 1285, Bronx (1907)","url":"https://a860-historicalvitalrecords.nyc.gov/view/4502901","level":"Document"}],"support":"Document","proven":false,"from":{"flag":"Hungary","label":"Hungary"},"doubts":"Known only from his daughter's death certificate."},{"n":39,"name":"Mary Miskovics","years":"","facts":[{"label":"Born","place":"Hungary","source":"New York City death certificate 1285, Bronx (1907)","url":"https://a860-historicalvitalrecords.nyc.gov/view/4502901","level":"Document"}],"support":"Document","proven":false,"from":{"flag":"Hungary","label":"Hungary"},"doubts":"Known only from her daughter's death certificate."},{"n":40,"name":"Hiram Probasco","years":"1833–1892","facts":[{"label":"Born","date":"28 Oct 1833","place":"New York","source":"MyHeritage discovery from one online tree (Merry A. Kelly, 'Kelly Web Site')","level":"Published"},{"label":"Married","date":"18 Nov 1871","place":"Marion County, Illionois","source":"MyHeritage discovery from one online tree (Merry A. Kelly, 'Kelly Web Site')","level":"Published"},{"label":"Died","date":"22 Mar 1892","place":"St Louis, Missouri","source":"MyHeritage discovery from one online tree (Merry A. Kelly, 'Kelly Web Site')","level":"Published"}],"support":"Published","proven":false,"from":{"flag":"US","label":"New York"},"doubts":"Probably, not certainly, the son of Peter Probasco and Sarah Stroud. The link is stated only on user-submitted pages. Supporting it: an 18-year-old Hiram, born New York, is reported in Peter's household in the 1850 census. Birth year is 1833 here but 1832 on Find a Grave. His son's certificate says born in Ohio, which is probably a mistake.","missing_document":"Peter Probasco's 1878 estate file, Wayne County, Iowa: a list of heirs naming Hiram of St. Louis would settle it"},{"n":41,"name":"Elizabeth W. Fox","years":"1844–1924","facts":[{"label":"Born","date":"22 Feb 1844","place":"St. Louis, Missouri","source":"Missouri death certificate 12993 (1924)","url":"https://www.sos.mo.gov/images/archives/deathcerts/1924/1924_00014582.PDF","level":"Document"},{"label":"Married","date":"18 Nov 1871","place":"Marion County, Illionois","source":"MyHeritage discovery from one online tree (Merry A. Kelly, 'Kelly Web Site')","level":"Published"},{"label":"Died","date":"15 Apr 1924","place":"St. Louis, Missouri","source":"Missouri death certificate 12993 (1924)","url":"https://www.sos.mo.gov/images/archives/deathcerts/1924/1924_00014582.PDF","level":"Document"}],"support":"Document","proven":false,"from":{"flag":"US","label":"Missouri"},"doubts":"Two children (abt 1865 and 1869) were born before the 1871 marriage. Her parents are listed as unknown, both born in England.","missing_document":"Marriage record, Marion County, Illinois, 18 Nov 1871"},{"n":42,"name":"Patrick Tracy","years":"1849–1920","facts":[{"label":"Born","date":"15 Nov 1849","place":"Ireland (Tipperary per online tree)","source":"Missouri death certificate 28350 (1920)","url":"https://www.sos.mo.gov/images/archives/deathcerts/1920/1920_00030740.PDF","level":"Document"},{"label":"Married","date":"1870","source":"MyHeritage discovery from one online tree (Merry A. Kelly, 'Kelly Web Site')","level":"Published"},{"label":"Died","date":"26 Aug 1920","place":"St. Louis, Missouri","source":"Missouri death certificate 28350 (1920)","url":"https://www.sos.mo.gov/images/archives/deathcerts/1920/1920_00030740.PDF","level":"Document"}],"support":"Document","proven":true,"from":{"flag":"Ireland","label":"Ireland"},"occupation":"Boiler maker","doubts":"Probate dated 3 Jul 1920 in the online tree, before his death; possibly when the will was signed.","missing_document":"Irish Catholic baptism, about Nov 1849, parents Daniel Tracy and Anna Garry"},{"n":43,"name":"Mary Powers","years":"1848–1925","facts":[{"label":"Born","date":"1848","place":"Waterford, Ireland","source":"MyHeritage discovery from one online tree (Merry A. Kelly, 'Kelly Web Site')","level":"Published"},{"label":"Married","date":"1870","source":"MyHeritage discovery from one online tree (Merry A. Kelly, 'Kelly Web Site')","level":"Published"},{"label":"Died","date":"18 Oct 1925","place":"St. Louis, Missouri","source":"Missouri death certificate 31532 (1925)","url":"https://www.sos.mo.gov/images/archives/deathcerts/1925/1925_00033914.PDF","level":"Document"}],"support":"Document","proven":true,"from":{"flag":"Ireland","label":"Ireland"},"doubts":"Certificate gives birth as 1 Jan 1854, but the online tree has her aged 21 in 1870. About 1848-49 is more likely.","missing_document":"Irish Catholic baptism, Waterford, parents Nicholas Powers and Margaret Hagarty"},{"n":44,"name":"John McGill","years":"1830–1900","facts":[{"label":"Born","date":"1830","place":"Northern Ireland","source":"MyHeritage discovery from one online tree (Merry A. Kelly, 'Kelly Web Site')","level":"Published"},{"label":"Died","date":"11 Mar 1900","place":"Hartford, Connecticut, United States","source":"MyHeritage discovery from one online tree (Merry A. Kelly, 'Kelly Web Site')","level":"Published"}],"support":"Published","proven":false,"from":{"flag":"Northern Ireland","label":"Northern Ireland"},"doubts":"His son's death certificate says born in Ireland; Northern Ireland comes only from an online tree. A Hartford headstone is reported to name a second wife, Elizabeth McGonnell.","missing_document":"Hartford marriage record, before about 1862"},{"n":45,"name":"Ellen E. Brown","years":"1833–1871","facts":[{"label":"Born","date":"1833","place":"New Jersey or Ireland (sources differ)","source":"MyHeritage discovery from one online tree (Merry A. Kelly, 'Kelly Web Site')","level":"Published"},{"label":"Died","date":"1871","place":"Mount Saint Benedict Cemetery, Hartford, Connecticut","source":"MyHeritage discovery from one online tree (Merry A. Kelly, 'Kelly Web Site')","level":"Published"}],"support":"Published","proven":false,"from":{"flag":"?","label":"New Jersey or Ireland"},"doubts":"Her son's death certificate says she was born in Ireland; the online tree says New Jersey.","missing_document":"Hartford marriage record, or her 1871 death record, for her birthplace and parents"},{"n":46,"name":"James Patrick Donovan","years":"1832–1910","facts":[{"label":"Born","date":"Jul 1832","place":"Ballingarry, County Limerick, Ireland","source":"MyHeritage discovery from one online tree (Merry A. Kelly, 'Kelly Web Site')","level":"Published"},{"label":"Married","date":"9 Jan 1853","place":"Croton Falls, New York","source":"MyHeritage discovery from one online tree (Merry A. Kelly, 'Kelly Web Site')","level":"Published"},{"label":"Died","date":"12 Jan 1910","place":"St. Louis, Missouri","source":"Death notice, St. Louis Post-Dispatch, 13 Jan 1910","url":"https://archive.org/details/per_st-louis-post-dispatch_1910-01-13_62_146/page/n19","level":"Published"}],"support":"Published","proven":true,"from":{"flag":"Ireland","label":"Ireland"},"doubts":"The notice gives no age or birthplace. Ballingarry as his home comes only from online trees, and there is one in Limerick and one in Tipperary.","missing_document":"St. Louis city death register, Jan 1910; Irish Catholic baptism"},{"n":47,"name":"Ellen Lynch","years":"1830–1913","facts":[{"label":"Born","date":"1 Nov 1830","place":"Ireland (Cavan per online tree)","source":"Missouri death certificate 11187 (1913)","url":"https://www.sos.mo.gov/images/archives/deathcerts/1913/1913_00011395.PDF","level":"Document"},{"label":"Married","date":"9 Jan 1853","place":"Croton Falls, New York","source":"MyHeritage discovery from one online tree (Merry A. Kelly, 'Kelly Web Site')","level":"Published"},{"label":"Died","date":"13 Mar 1913","place":"St. Louis, Missouri","source":"Missouri death certificate 11187 (1913)","url":"https://www.sos.mo.gov/images/archives/deathcerts/1913/1913_00011395.PDF","level":"Document"}],"support":"Document","proven":true,"from":{"flag":"Ireland","label":"Ireland"},"missing_document":"Irish Catholic baptism, Cavan, parents Hugh Lynch and Alice Smith"},{"n":48,"name":"George Klinkel","years":"c. 1814–1893","facts":[{"label":"Born","date":"about 1814","place":"Prussia","source":"Aged 56 in the 1870 census, Springfield Township, Richland County, Ohio","url":"https://www.familysearch.org/ark:/61903/3:1:S3HT-DYKZ-9JG","level":"Document"},{"label":"Died","date":"25 Dec 1893","place":"Crestline, Crawford, Ohio","source":"Find a Grave index; Saint Joseph Cemetery, Crestline (county history also says he died at Crestline)","url":"https://www.familysearch.org/ark:/61903/1:1:QVLY-JC11","level":"Published"}],"support":"Document","proven":true,"from":{"flag":"Prussia","label":"Prussia"},"doubts":"The 1908 county history spells him Klinkle and calls him a native of Germany. The family lived in Wayne County, Ohio (Doylestown), before Richland County. Not the George Klinkle (1830-1903) from Hesse-Darmstadt who also lived in the county.","missing_document":"Immigration or naturalization record, before 1840, naming his home town in Prussia"},{"n":49,"name":"Mary Hublinger","years":"b. c. 1818","facts":[{"label":"Born","date":"about 1818","place":"France or Germany (sources differ)","source":"Aged 52 in the 1870 census, Springfield Township, Richland County, Ohio","url":"https://www.familysearch.org/ark:/61903/3:1:S3HT-DYKZ-9JG","level":"Document"}],"support":"Document","proven":true,"from":{"flag":"?","label":"France or Germany"},"doubts":"The 1870 census says born in France; the 1908 county history says Germany. Her maiden name rests on that one printed history: two daughters' death certificates do not give it. She died in Richland County, Ohio.","missing_document":"Marriage record, before 1840, Ohio; gravestone or death record, Richland County, Ohio"},{"n":50,"name":"Josiah Neidic","years":"c. 1830–1916","facts":[{"label":"Born","date":"about 1830","place":"Ohio","source":"Aged 50 in the 1880 census, Franklin Township, DeKalb County, Indiana","url":"https://www.familysearch.org/ark:/61903/3:1:33SQ-GYBK-97GY","level":"Published"},{"label":"Married","date":"1859","place":"DeKalb County, Indiana","source":"DeKalb County marriage index (licence 19 Aug 1859)","url":"https://www.familysearch.org/ark:/61903/1:1:XXR8-SYG","level":"Published"},{"label":"Died","date":"10 Feb 1916","place":"Franklin Township, DeKalb, Indiana","source":"Indiana death record (index)","url":"https://www.familysearch.org/ark:/61903/1:1:VZ79-F8V","level":"Published"}],"support":"Published","proven":true,"from":{"flag":"US","label":"Ohio"},"doubts":"Also Neidig. Birth dates disagree: 29 Nov 1829 in an online tree, 1 Jan 1832 in his newspaper death notice, both Stark County, Ohio. The notice puts the marriage in April 1859, but the licence is dated August.","missing_document":"Baptism, Stark County, Ohio, about 1829-1832"},{"n":51,"name":"Mary Jane Wiler","years":"c. 1840–1911","facts":[{"label":"Born","date":"about 1840","place":"Ohio","source":"Aged 39 in the 1880 census and 21 in 1860","url":"https://www.familysearch.org/ark:/61903/3:1:33SQ-GYBK-97GY","level":"Published"},{"label":"Married","date":"1859","place":"DeKalb County, Indiana","source":"DeKalb County marriage index (licence 19 Aug 1859)","url":"https://www.familysearch.org/ark:/61903/1:1:XXR8-SYG","level":"Published"},{"label":"Died","date":"26 Jun 1911","place":"Indiana","source":"Online tree citing the Indiana death index; record not seen","level":"Family"}],"support":"Published","proven":true,"from":{"flag":"US","label":"Ohio"},"doubts":"Father born in Germany and mother in Pennsylvania (1880 census). A shared online tree gives her John Wiler and Elizabeth Wagner of Defiance County, Ohio, as parents. That is a different Mary, still at home there in 1860 when Mary Jane was already married.","missing_document":"Indiana death certificate, June 1911"},{"n":52,"name":"Henry Stuller","years":"1811–1868","facts":[{"label":"Born","date":"Mar 1811","source":"Gravestone age (57 years 1 month 26 days), Edon Cemetery","url":"https://archive.org/details/florencetownship00unse","level":"Published"},{"label":"Married","date":"23 Apr 1835","place":"Carroll County, Ohio","source":"Online tree citing Ohio county marriages; record not seen","level":"Family"},{"label":"Died","date":"7 May 1868","place":"Williams County, Ohio","source":"Edon Cemetery gravestone list","url":"https://archive.org/details/florencetownship00unse","level":"Published"}],"support":"Published","proven":true,"from":{"flag":"?","label":"Unknown"},"doubts":"Delmer sold a one-eighth share of Henry's land in 1876, and in 1870 lived with Henry's widow Nancy.","missing_document":"Estate file, Williams County, Ohio, 1868-1870"},{"n":53,"name":"Nancy W. Ashbrook","years":"1819–1887","facts":[{"label":"Born","date":"Apr 1819","source":"Gravestone age (68 years 1 month 15 days), Edon Cemetery","url":"https://archive.org/details/florencetownship00unse","level":"Published"},{"label":"Married","date":"23 Apr 1835","place":"Carroll County, Ohio","source":"Online tree citing Ohio county marriages; record not seen","level":"Family"},{"label":"Died","date":"30 May 1887","place":"Williams County, Ohio","source":"Edon Cemetery gravestone list","url":"https://archive.org/details/florencetownship00unse","level":"Published"}],"support":"Published","proven":true,"from":{"flag":"?","label":"Unknown"},"doubts":"Delmer, 15, is in her house in the 1870 census. Her maiden name comes from the printed Edon cemetery list and an online tree. She would have been 16 at the 1835 marriage.","missing_document":"Marriage record, Carroll County, Ohio, 1835"},{"n":54,"name":"John T. Freed","years":"b. c. 1815","facts":[{"label":"Born","date":"about 1815","place":"Ohio","source":"1870 census, Otsego Township, Steuben County, Indiana","url":"https://www.familysearch.org/ark:/61903/3:1:S3HT-6WMP-9R","level":"Document"}],"support":"Document","proven":false,"from":{"flag":"US","label":"Ohio"},"doubts":"Probable. Their daughter Elisabeth, 18, fits Bessie, and Bessie gave two children the middle names Lyman and Kate, like two others in this house. No record names Bessie's parents.","missing_document":"Bessie's Indiana death certificate, about April 1925"},{"n":55,"name":"Catherine (surname unknown)","years":"b. c. 1822","facts":[{"label":"Born","date":"about 1822","place":"Pennsylvania","source":"1870 census, Otsego Township, Steuben County, Indiana","url":"https://www.familysearch.org/ark:/61903/3:1:S3HT-6WMP-9R","level":"Document"}],"support":"Document","proven":false,"from":{"flag":"US","label":"Pennsylvania"},"doubts":"Probable. Their daughter Elisabeth, 18, fits Bessie, and Bessie gave two children the middle names Lyman and Kate, like two others in this house. No record names Bessie's parents. Another possible daughter's 1883 marriage gives the mother's maiden name as Hesler or Fisler.","missing_document":"Bessie's Indiana death certificate, about April 1925"},{"n":80,"name":"Pettrus Van Nest Probasco","years":"1802–1878","facts":[{"label":"Born","date":"26 Apr 1802","place":"Baptised at Machackemeck (Deerpark), Orange, New York","source":"Printed baptism register, Reformed Church at Machackemeck (Deerpark), New York, p. 217","url":"https://archive.org/download/minisinkvalleyre00vosb/page/n268_w1200.jpg","level":"Published"},{"label":"Died","date":"10 Jul 1878","place":"Wayne, Iowa, USA","source":"MyHeritage discovery from one online tree (Merry A. Kelly, 'Kelly Web Site')","level":"Published"}],"support":"Published","proven":false,"from":{"flag":"US","label":"bapt. New York"},"doubts":"Baptised 2 Oct 1802 as 'Petrus Van Nest'. Two sons' death certificates say he was born in New Jersey.","missing_document":"1878 estate file, Wayne County, Iowa"},{"n":81,"name":"Sarah Stroud","years":"1802–1890","facts":[{"label":"Born","date":"19 Mar 1802","place":"New Jersey","source":"MyHeritage discovery from one online tree (Merry A. Kelly, 'Kelly Web Site')","level":"Published"},{"label":"Died","date":"8 Mar 1890","place":"Jackson, Wayne, Iowa, USA","source":"MyHeritage discovery from one online tree (Merry A. Kelly, 'Kelly Web Site')","level":"Published"}],"support":"Published","proven":false,"from":{"flag":"US","label":"New Jersey"},"doubts":"Confirmed as Peter's wife by the 1915 death certificate of their son John. Whether Hiram was also their son is not yet proven."},{"n":84,"name":"Daniel Tracy","years":"","facts":[{"label":"Born","place":"Ireland","source":"Missouri death certificate 28350 (1920)","url":"https://www.sos.mo.gov/images/archives/deathcerts/1920/1920_00030740.PDF","level":"Document"}],"support":"Document","proven":false,"from":{"flag":"Ireland","label":"Ireland"},"doubts":"Known only from one child's death certificate."},{"n":85,"name":"Anna Garry","years":"","facts":[{"label":"Born","place":"Ireland","source":"Missouri death certificate 28350 (1920)","url":"https://www.sos.mo.gov/images/archives/deathcerts/1920/1920_00030740.PDF","level":"Document"}],"support":"Document","proven":false,"from":{"flag":"Ireland","label":"Ireland"},"doubts":"Known only from one child's death certificate."},{"n":86,"name":"Nicholas Powers","years":"","facts":[{"label":"Born","place":"Ireland","source":"Missouri death certificate 31532 (1925)","url":"https://www.sos.mo.gov/images/archives/deathcerts/1925/1925_00033914.PDF","level":"Document"}],"support":"Document","proven":false,"from":{"flag":"Ireland","label":"Ireland"},"doubts":"Known only from one child's death certificate."},{"n":87,"name":"Margaret Hagarty","years":"","facts":[{"label":"Born","place":"Ireland","source":"Missouri death certificate 31532 (1925)","url":"https://www.sos.mo.gov/images/archives/deathcerts/1925/1925_00033914.PDF","level":"Document"}],"support":"Document","proven":false,"from":{"flag":"Ireland","label":"Ireland"},"doubts":"Known only from one child's death certificate.","alt_names":["Margarett Hagarty (as written)"]},{"n":94,"name":"Hugh Lynch","years":"","facts":[{"label":"Born","place":"Ireland","source":"Missouri death certificate 11187 (1913)","url":"https://www.sos.mo.gov/images/archives/deathcerts/1913/1913_00011395.PDF","level":"Document"}],"support":"Document","proven":false,"from":{"flag":"Ireland","label":"Ireland"},"doubts":"Known only from one child's death certificate."},{"n":95,"name":"Alice Smith","years":"","facts":[{"label":"Born","place":"Ireland","source":"Missouri death certificate 11187 (1913)","url":"https://www.sos.mo.gov/images/archives/deathcerts/1913/1913_00011395.PDF","level":"Document"}],"support":"Document","proven":false,"from":{"flag":"Ireland","label":"Ireland"},"doubts":"Known only from one child's death certificate."},{"n":100,"name":"Solomon Neidic","years":"b. c. 1807","facts":[{"label":"Born","date":"about 1807","place":"Ohio","source":"1850 census, Franklin Township, DeKalb County, Indiana (index)","url":"https://www.familysearch.org/ark:/61903/1:1:MHVL-94Y","level":"Published"}],"support":"Published","proven":false,"from":{"flag":"US","label":"Ohio"},"doubts":"Probable. Josiah, 20, is in this house in 1850, but that census does not state relationships.","missing_document":"Solomon's estate file, DeKalb County, Indiana"},{"n":101,"name":"Mary (surname unknown)","years":"b. c. 1808","facts":[{"label":"Born","date":"about 1808","place":"Pennsylvania","source":"1850 census, Franklin Township, DeKalb County, Indiana (index)","url":"https://www.familysearch.org/ark:/61903/1:1:MHVL-94Y","level":"Published"}],"support":"Published","proven":false,"from":{"flag":"US","label":"Pennsylvania"},"doubts":"Probable. Josiah, 20, is in this house in 1850, but that census does not state relationships. An online tree calls her Mary Elizabeth Klee.","missing_document":"Solomon's estate file, DeKalb County, Indiana"},{"n":160,"name":"Jacob Probasco","years":"","facts":[],"support":"Family","proven":true,"from":{"flag":"?","label":"Unknown"},"doubts":"Named as a parent in Peter's 1802 baptism. Belongs in this tree only if Hiram was Peter's son. An online tree gives 1768-1839, without a source."},{"n":161,"name":"Sarah Woertman","years":"","facts":[],"support":"Family","proven":true,"from":{"flag":"?","label":"Unknown"},"doubts":"Named as a parent in Peter's 1802 baptism. Belongs in this tree only if Hiram was Peter's son. An online tree gives 1771-1809 and parents Peter Wortman and Sarah Van Nest, not yet proven."}]</script>
+<script>
+'use strict';
+const FAN = 240, ROOT_R = 72, ARC_TH = 100, PAD = 10, FONT = 'system-ui, -apple-system, sans-serif';
+const SUPPORT = {Document: 'Original record', Published: 'Index, book or online tree', Family: 'Family knowledge'};
+const $ = id => document.getElementById(id);
+const people = new Map(JSON.parse($('data').textContent).map(p => [p.n, p]));
+const ringOf = n => 31 - Math.clz32(n);
+const rad = a => a * Math.PI / 180;
+
+function make(tag, attrs, ...kids) {
+  const el = ['svg', 'g', 'path', 'circle', 'rect', 'text', 'textPath', 'title', 'defs', 'use'].includes(tag)
+    ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (v != null) el.setAttribute(k, v);
+  el.append(...kids.filter(k => k != null && k !== ''));
+  return el;
+}
+
+/* ---------- who is shown ---------- */
+// Empty places appear only where they explain something: the other parent of a known mother or
+// father, someone missing between two known people, or a gap in the first three generations.
+const gaps = new Set();
+for (const n of [1, ...people.keys()]) {
+  for (let m = n >> 1; m >= 1; m >>= 1) if (!people.has(m)) gaps.add(m);
+  if (n > 1 && !people.has(n ^ 1)) gaps.add(n ^ 1);
+  if (ringOf(n) < 3 && people.has(n)) for (const m of [2 * n, 2 * n + 1]) if (!people.has(m)) gaps.add(m);
+}
+if (!people.has(1)) gaps.add(1);
+const shown = [...people.keys(), ...gaps].sort((a, b) => a - b);
+const nameOf = n => people.has(n) ? people.get(n).name : 'Unknown';
+const lineOf = n => ringOf(n) < 2 ? 0 : (n >> (ringOf(n) - 2)) - 3;
+const isBlank = p => p.name === 'Unknown' && !p.living && !p.facts.length;
+
+function relation(n) {
+  const r = ringOf(n);
+  if (r === 0) return 'Centre of the chart';
+  const base = n % 2 ? 'mother' : 'father';
+  const word = r === 1 ? base : r === 2 ? 'grand' + base : r === 3 ? 'great-grand' + base : (r - 2) + '\u00d7 great-grand' + base;
+  return people.has(1) ? nameOf(1) + '\u2019s ' + word : word[0].toUpperCase() + word.slice(1);
+}
+
+/* ---------- where each place goes ---------- */
+const rings = [{r0: 0, r1: ROOT_R}];
+for (let r = 1; r <= ringOf(shown[shown.length - 1]); r++) {
+  const r0 = rings[r - 1].r1, step = rad(FAN / 2 ** r);
+  const arc = step * (r0 + ARC_TH / 2) >= 110;            // wide enough to write along the curve
+  rings.push({r0, r1: r0 + (arc ? ARC_TH : Math.min(180, 136 + 12 * (r - 3))), arc});
+}
+function place(n) {
+  const r = ringOf(n), slot = FAN / 2 ** r, a0 = -FAN / 2 + (n - 2 ** r) * slot;
+  return {r, ...rings[r], a0, a1: a0 + slot, mid: a0 + slot / 2, slot: rad(slot)};
+}
+const at = (radius, deg) => [radius * Math.sin(rad(deg)), -radius * Math.cos(rad(deg))];
+const xy = p => p[0].toFixed(2) + ' ' + p[1].toFixed(2);
+
+function wedge(s, gap) {
+  const r0 = s.r0 + gap, r1 = s.r1 - gap, d0 = gap / r0 * 180 / Math.PI, d1 = gap / r1 * 180 / Math.PI;
+  return `M${xy(at(r0, s.a0 + d0))}L${xy(at(r1, s.a0 + d1))}A${r1} ${r1} 0 0 1 ${xy(at(r1, s.a1 - d1))}` +
+         `L${xy(at(r0, s.a1 - d0))}A${r0} ${r0} 0 0 0 ${xy(at(r0, s.a0 + d0))}Z`;
+}
+
+/* ---------- fitting text ---------- */
+const pen = document.createElement('canvas').getContext('2d');
+const widths = new Map();
+function width(str, bold) {                                // per unit of font size, measured near the size used: system fonts are spaced by size
+  const key = (bold ? 'b' : 'n') + str;
+  if (!widths.has(key)) { pen.font = (bold ? '600 ' : '') + '12px ' + FONT; widths.set(key, pen.measureText(str).width / 12); }
+  return widths.get(key);
+}
+function wrap(words, k) {                                  // k lines, longest line as short as possible
+  if (k === 1) return [words.join(' ')];
+  let best = null;
+  for (let i = 1; i <= words.length - k + 1; i++) {
+    const lines = [words.slice(0, i).join(' '), ...wrap(words.slice(i), k - 1)];
+    const w = Math.max(...lines.map(l => width(l, true)));
+    if (!best || w < best.w) best = {lines, w};
+  }
+  return best.lines;
+}
+const LEAD = 1.18, SMALL = .86;
+// A birthplace badge is a small flag and a name in a pill; sizes are in units of its own text size.
+const PILL = {scale: .8, lead: 1.62, height: 1.4, side: .5, flag: 1.35, gap: .35, before: .5};
+const pillWidth = label => 2 * PILL.side + PILL.flag + PILL.gap + width(label);
+const lineHeight = l => l.from ? PILL.lead * PILL.scale : l.bold ? LEAD : LEAD * SMALL;
+const lineWidth = l => l.from ? PILL.scale * pillWidth(l.from.label) + (l.text ? SMALL * width(l.text) + PILL.before : 0) : width(l.text, l.bold) * (l.bold ? 1 : SMALL);
+function layout(name, years, from, W, H, max) {
+  const words = name.split(' ');
+  if (words.length > 9) words.splice(8, words.length, words.slice(8).join(' '));
+  let best = {size: 0};
+  const attempt = lines => {
+    const h = lines.reduce((sum, l) => sum + lineHeight(l), 0), size = Math.min(max, H / h, W / Math.max(...lines.map(lineWidth)));
+    if (size > best.size + .01) best = {size, lines};
+  };
+  const date = years ? [{text: years}] : [], badge = from ? [{from}] : [];
+  for (let k = 1; k <= Math.min(3, words.length); k++) {
+    const named = wrap(words, k).map(t => ({text: t, bold: true}));
+    attempt([...named, ...date, ...badge]);
+    if (years && from) attempt([...named, {text: years, from}]);   // years and badge side by side
+  }
+  if (years) attempt([{text: name + '  ' + years, bold: true}, ...badge]);
+  return best;
+}
+function fit(name, years, from, W, H, max) {
+  const floor = Math.min(9.5, H / (LEAD + (from ? lineHeight({from}) : 0)) * .98);             // smallest size worth reading in this ring
+  let best = layout(name, years, from, W, H, max);
+  if (best.size >= floor) return best;
+  const words = name.split(' ');                           // first shorten the middle names
+  if (!/[()]/.test(name) && words.length > 2) {
+    const short = words.map((w, i) => i && i < words.length - 1 && /^\p{L}{2,}/u.test(w) ? w[0] + '.' : w).join(' ');
+    best = layout(short, years, from, W, H, max);
+    if (best.size >= floor) return best;
+  }
+  for (let chars = [...name], n = Math.min(chars.length - 1, 80); n > 2; n--) {
+    const cut = layout(chars.slice(0, n).join('').trim() + '\u2026', years, from, W, H, max);
+    if (cut.size >= floor) return cut;
+  }
+  return best;
+}
+
+/* ---------- drawing ---------- */
+const fan = $('fan'), zoomLayer = $('zoom'), art = $('art'), defs = make('defs'), segs = new Map();
+art.append(defs);
+
+/* Flags are drawn here, not emoji, because Windows shows no flag emoji. Unit: 27 x 18, centred on 0. */
+const BANDS = {Hungary: ['h', '#cd2a3e', '#fff', '#436f4d'], Ireland: ['v', '#169b62', '#fff', '#ff883e'], Germany: ['h', '#111', '#d00', '#ffce00'],
+  France: ['v', '#0055a4', '#fff', '#ef4135'], Russia: ['h', '#fff', '#0039a6', '#d52b1e'], Prussia: ['h', '#111', '#fff', '#111']};
+const drawn = new Set();
+function flagId(flag) {
+  const kind = flag === 'US' || flag === '?' || Object.hasOwn(BANDS, flag) ? flag : 'other', id = 'flag-' + (kind === '?' ? 'unknown' : kind);
+  if (drawn.has(id)) return id;
+  drawn.add(id);
+  const g = make('g', {id}), rect = (x, y, w, h, fill) => g.append(make('rect', {x, y, width: w, height: h, fill}));
+  if (kind === '?') g.append(make('circle', {r: 9, fill: '#64748b'}), make('text', {y: 5, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, style: 'fill:#fff'}, '?'));
+  else if (kind === 'other') g.append(make('path', {d: 'M0 9C-4 3-7 0-7-3A7 7 0 0 1 7-3C7 0 4 3 0 9Z', fill: '#c2410c'}), make('circle', {cy: -3, r: 2.6, fill: '#fff'}));
+  else {
+    if (kind === 'US') {
+      rect(-13.5, -9, 27, 18, '#fff');
+      for (let i = 0; i < 7; i += 2) rect(-13.5, -9 + i * 18 / 7, 27, 18 / 7, '#b22234');
+      rect(-13.5, -9, 12, 72 / 7, '#3c3b6e');
+      for (const x of [-11, -7.5, -4]) for (const y of [-6.4, -2]) g.append(make('circle', {cx: x, cy: y, r: .9, fill: '#fff'}));
+    } else BANDS[kind].slice(1).forEach((c, i) => BANDS[kind][0] === 'h' ? rect(-13.5, -9 + 6 * i, 27, 6, c) : rect(-13.5 + 9 * i, -9, 9, 18, c));
+    g.append(make('rect', {x: -13.5, y: -9, width: 27, height: 18, fill: 'none', stroke: '#64748b', 'stroke-width': 1}));
+  }
+  defs.append(g);
+  return id;
+}
+
+/* One line of text or badge, in reading direction: "off" runs along the line and "y" down the block, both from its middle. */
+function label(g, s, n, p, max) {
+  const name = p ? p.name : 'Unknown', years = p && p.years, from = p && p.from;
+  const down = s.arc && Math.abs(s.mid) > 90.01, mid = (s.r0 + s.r1) / 2, dir = down ? -1 : 1;   // below the middle, write the other way up
+  const radius = y => mid - dir * y, angle = (off, r) => s.mid + dir * off / r * 180 / Math.PI;
+  const turn = s.r === 0 ? 0 : s.mid < 0 ? s.mid + 90 : s.mid - 90, x0 = s.r === 0 ? 0 : s.mid < 0 ? -mid : mid;
+  const t = s.r === 0 ? fit(name, years, from, ROOT_R * 1.5, ROOT_R * 1.1, max)
+    : s.arc ? fit(name, years, from, s.slot * (s.r0 + ARC_TH * .22) - 2 * PAD, ARC_TH - 20, max)
+    : fit(name, years, from, s.r1 - s.r0 - 2 * PAD, s.slot * (s.r0 + PAD) * .9, max);
+  if (!t.lines) return;
+  let paths = 0;
+  const write = (str, off, y, size, cls) => {
+    const at0 = {'text-anchor': 'middle', 'font-size': size.toFixed(2), class: cls}, base = y + size * .34;
+    if (!s.arc) return g.append(make('text', {...at0, x: (x0 + off).toFixed(2), y: base.toFixed(2), transform: `rotate(${turn})`}, str));
+    const r = radius(base), id = `p${n}-${paths++}`, [a, b] = down ? [s.a1, s.a0] : [s.a0, s.a1];
+    defs.append(make('path', {id, d: `M${xy(at(r, a))}A${r} ${r} 0 0 ${down ? 0 : 1} ${xy(at(r, b))}`}));
+    g.append(make('text', at0, make('textPath', {href: '#' + id, startOffset: (r * s.slot / 2 + off).toFixed(2)}, str)));
+  };
+  const badge = (f, off, y, size) => {
+    const w = pillWidth(f.label) * size, h = PILL.height * size, edge = size * .08, flagAt = off - w / 2 + (PILL.side + PILL.flag / 2) * size;
+    const stamp = {href: '#' + flagId(f.flag)}, grow = `scale(${(PILL.flag * size / 27).toFixed(4)})`;
+    if (s.arc) {
+      const r = radius(y), half = (w - h) / 2, d = `M${xy(at(r, angle(off - half, r)))}A${r} ${r} 0 0 ${down ? 0 : 1} ${xy(at(r, angle(off + half, r)))}`;
+      g.append(make('path', {class: 'bend edge', d, 'stroke-width': (h + 2 * edge).toFixed(2)}), make('path', {class: 'bend', d, 'stroke-width': h.toFixed(2)}));
+      stamp.transform = `rotate(${angle(flagAt, r) + (down ? 180 : 0)}) translate(0 ${down ? r : -r}) ${grow}`;
+    } else {
+      g.append(make('rect', {class: 'pill', x: x0 + off - w / 2, y: y - h / 2, width: w, height: h, rx: h / 2, 'stroke-width': edge, transform: `rotate(${turn})`}));
+      stamp.transform = `rotate(${turn}) translate(${x0 + flagAt} ${y}) ${grow}`;
+    }
+    g.append(make('use', stamp));
+    write(f.label, off + w / 2 - (PILL.side + width(f.label) / 2) * size, y, size, 'from');
+  };
+  let y = -t.lines.reduce((sum, l) => sum + lineHeight(l), 0) * t.size / 2;
+  for (const l of t.lines) {
+    const h = lineHeight(l) * t.size, c = y + h / 2;
+    y += h;
+    if (!l.from) { write(l.text, 0, c, t.size * (l.bold ? 1 : SMALL), l.bold ? 'name' : 'muted'); continue; }
+    const whole = lineWidth(l) * t.size, w = pillWidth(l.from.label) * PILL.scale * t.size;
+    if (l.text) write(l.text, (SMALL * width(l.text) * t.size - whole) / 2, c, t.size * SMALL, 'muted');
+    badge(l.from, (whole - w) / 2, c, t.size * PILL.scale);
+  }
+}
+
+const box = {x0: -ROOT_R, x1: ROOT_R, y0: -ROOT_R, y1: ROOT_R};
+for (const n of shown) {
+  const s = place(n), p = people.get(n), thin = Math.min(1, s.slot * (s.r0 || 1e3) / 22);
+  const g = make('g', {class: `line${lineOf(n)}`, style: `--w:${(2 * thin).toFixed(2)}`});
+  g.append(s.r ? make('path', {class: 'shape', d: wedge(s, 2 * thin)}) : make('circle', {class: 'shape', r: ROOT_R - 2}));
+  if (p) {
+    g.classList.add('seg', p.living ? 'living' : p.support);
+    if (isBlank(p)) g.classList.add('gap');
+    const born = !p.from ? '' : p.from.label === 'Unknown' ? 'birthplace unknown' : p.from.label.startsWith('bapt.') ? p.from.label.replace('bapt.', 'baptised in') : 'born in ' + p.from.label;
+    const spoken = [p.name, p.years, born, relation(n), p.living ? 'living' : isBlank(p) ? '' : SUPPORT[p.support]].filter(Boolean).join(', ');
+    for (const [k, v] of Object.entries({role: 'button', tabindex: -1, 'data-n': n, 'aria-label': spoken, 'aria-pressed': 'false'})) g.setAttribute(k, v);
+    g.append(make('title', null, [p.name, p.years, born].filter(Boolean).join(', ')));
+  } else {
+    g.classList.add('gap');
+    g.setAttribute('aria-hidden', 'true');
+  }
+  label(g, s, n, p, p && !isBlank(p) ? (s.r < 3 ? 17 : 14) : 11);
+  art.append(g);
+  segs.set(n, g);
+  if (s.r) {
+    const angles = [s.a0, s.a1, ...[-90, 0, 90].filter(a => a > s.a0 && a < s.a1)];
+    for (const a of angles) for (const r of [s.r0, s.r1]) {
+      const [x, y] = at(r, a);
+      box.x0 = Math.min(box.x0, x); box.x1 = Math.max(box.x1, x); box.y0 = Math.min(box.y0, y); box.y1 = Math.max(box.y1, y);
+    }
+  }
+}
+const M = 8, W = box.x1 - box.x0 + 2 * M, H = box.y1 - box.y0 + 2 * M, OX = M - box.x0, OY = M - box.y0;
+fan.setAttribute('viewBox', `0 0 ${W.toFixed(1)} ${H.toFixed(1)}`);
+art.setAttribute('transform', `translate(${OX.toFixed(1)} ${OY.toFixed(1)})`);
+
+/* ---------- legend ---------- */
+const swatch = cls => make('svg', {viewBox: '0 0 24 14', 'aria-hidden': 'true', class: cls}, make('rect', {class: 'shape', x: 1.5, y: 1.5, width: 21, height: 11, rx: 2}));
+for (const n of [4, 5, 6, 7]) if (shown.some(m => m >= n && lineOf(m) === n - 3 && people.has(m)))
+  $('lines').append(make('li', null, swatch(`line${n - 3}`),
+    people.has(n) ? nameOf(n) + '\u2019s line' : `${n < 6 ? 'Father' : 'Mother'}\u2019s ${n % 2 ? 'mother' : 'father'}\u2019s line`));
+const used = [...people.values()];
+for (const [level, words] of Object.entries({Document: 'has an original record', Published: 'index, book or online tree only', Family: 'family knowledge or name only'}))
+  if (used.some(p => p.support === level && !isBlank(p))) $('outlines').append(make('li', null, swatch('line0 ' + level), words));
+if (used.some(p => p.living)) $('outlines').append(make('li', null, swatch('line0 living'), 'living, details hidden'));
+const key = (flag, words) => $('origins').append(make('li', null, make('svg', {viewBox: '-16 -10 32 20', 'aria-hidden': 'true'}, make('use', {href: '#' + flagId(flag)})), words));
+const flags = used.filter(p => p.from).map(p => p.from.flag);
+if (flags.some(f => f !== '?')) key(flags.find(f => f !== '?'), 'state or country of birth');
+if (flags.includes('?')) key('?', 'birthplace unknown or disputed');
+
+/* ---------- details ---------- */
+const panel = $('panel');
+let chosen = 0, tabStop = 0;
+const para = (cls, ...kids) => make('p', {class: cls}, ...kids);
+function section(title, body) { return body ? [make('h3', null, title), para(null, body)] : []; }
+function personButton(n, prefix) {
+  if (!people.has(n)) return null;
+  const b = make('button', {type: 'button'}, prefix + nameOf(n));
+  b.addEventListener('click', () => { choose(n); segs.get(n).focus({preventScroll: true}); });
+  return b;
+}
+function factBox(f) {
+  const link = f.url ? make('a', {href: f.url, target: '_blank', rel: 'noopener noreferrer'}, f.source || 'Open the record') : f.source;
+  return make('div', {class: 'fact'}, f.level && make('span', {class: 'badge ' + f.level}, f.level), make('strong', null, f.label),
+    f.date && make('div', null, f.date), f.place && make('div', null, f.place), link && make('div', {class: 'source'}, 'Source: ', link));
+}
+function choose(n) {
+  if (chosen) { segs.get(chosen).classList.remove('chosen'); segs.get(chosen).setAttribute('aria-pressed', 'false'); }
+  chosen = n;
+  document.body.classList.toggle('open', !!n);
+  light(n);
+  if (!n) { panel.replaceChildren(hint); return; }
+  const p = people.get(n), g = segs.get(n), child = n >> 1;
+  g.classList.add('chosen'); g.setAttribute('aria-pressed', 'true');
+  art.append(g);                                           // keep its outline above its neighbours
+  setTabStop(n);
+  const close = make('button', {type: 'button', 'aria-label': 'Close details'}, '\u2715');
+  close.addEventListener('click', () => { choose(0); g.focus({preventScroll: true}); });
+  const out = [make('div', {class: 'top'}, make('h2', null, p.name), close), para('muted', relation(n))];
+  if (p.living) out.push(para(null, 'Living, so details are hidden.'));
+  else {
+    if (p.alt_names) out.push(para(null, 'Also written: ' + p.alt_names.join('; ')));
+    if (p.occupation) out.push(para(null, 'Occupation: ' + p.occupation));
+    out.push(...(p.facts.length ? p.facts.map(factBox) : [para(null, 'No dates or places recorded.')]));
+    if (child) out.push(...section('Link to ' + (people.has(child) ? nameOf(child) : 'the next generation'), p.proven ? 'Accepted.' : 'Not proven yet.'));
+    out.push(...section('Doubts', p.doubts), ...section('Document still missing', p.missing_document),
+      ...section('Brothers and sisters', p.siblings && p.siblings.join(', ')));
+  }
+  const kin = [personButton(child, 'Child: '), personButton(2 * n, 'Father: '), personButton(2 * n + 1, 'Mother: ')].filter(Boolean);
+  if (kin.length) out.push(make('h3', null, 'Go to'), make('div', {class: 'people'}, ...kin));
+  panel.replaceChildren(...out);
+  panel.scrollTop = 0;
+  reveal(n);
+}
+function light(n) {                                        // the line from this person back to the root
+  const line = new Set();
+  for (let m = n; m >= 1; m >>= 1) line.add(m);
+  segs.forEach((g, m) => g.classList.toggle('lit', line.has(m)));
+}
+function setTabStop(n) {
+  if (tabStop) segs.get(tabStop).setAttribute('tabindex', -1);
+  tabStop = n;
+  segs.get(n).setAttribute('tabindex', 0);
+}
+const hint = para('muted', 'Choose a person to see their records. With a keyboard, press Tab to reach the chart, move with the arrow keys and press Enter.');
+
+/* ---------- zoom and pan (in chart units) ---------- */
+let k = 1, tx = 0, ty = 0;
+const smallest = Math.min(...[...art.querySelectorAll('text')].map(t => +t.getAttribute('font-size')));
+const scale = () => fan.getScreenCTM().a;                  // screen pixels per chart unit before zooming
+const maxZoom = () => Math.max(6, 18 / (smallest * scale()));
+const toChart = (x, y) => { const m = fan.getScreenCTM(); return [(x - m.e) / m.a, (y - m.f) / m.d]; };
+function show() {
+  tx = Math.min(W / 2, Math.max(W / 2 - W * k, tx));       // the chart can never be lost off screen
+  ty = Math.min(H / 2, Math.max(H / 2 - H * k, ty));
+  if (k === 1) tx = ty = 0;
+  zoomLayer.style.transform = `translate(${tx}px,${ty}px) scale(${k})`;
+}
+function zoomAt(factor, x, y) {
+  const next = Math.min(maxZoom(), Math.max(1, k * factor)), f = next / k;
+  tx = x - (x - tx) * f; ty = y - (y - ty) * f; k = next;
+  show();
+}
+function zoomMiddle(factor) { zoomAt(factor, W / 2, H / 2); }
+function wholeChart() { k = 1; show(); }
+function centreOf(n) { const s = place(n), [x, y] = s.r ? at((s.r0 + s.r1) / 2, s.mid) : [0, 0]; return [x + OX, y + OY]; }
+function reveal(n) {                                       // move the chart only if the person is out of sight
+  const area = $('chart').getBoundingClientRect(), [cx, cy] = centreOf(n);
+  const bottom = getComputedStyle(panel).position === 'fixed' ? Math.min(area.bottom, panel.getBoundingClientRect().top) : area.bottom;
+  const m = fan.getScreenCTM(), x = m.e + (cx * k + tx) * m.a, y = m.f + (cy * k + ty) * m.d, edge = 40;
+  if (x > area.left + edge && x < area.right - edge && y > area.top + edge && y < bottom - edge) return;
+  const [mx, my] = toChart((area.left + area.right) / 2, (area.top + bottom) / 2);
+  tx = mx - cx * k; ty = my - cy * k;
+  if (k > 1) show();
+}
+$('in').addEventListener('click', () => zoomMiddle(1.5));
+$('out').addEventListener('click', () => zoomMiddle(1 / 1.5));
+$('reset').addEventListener('click', wholeChart);
+fan.addEventListener('wheel', e => { e.preventDefault(); zoomAt(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? .01 : .004)), ...toChart(e.clientX, e.clientY)); }, {passive: false});
+
+const fingers = new Map();
+let moved = false;
+fan.addEventListener('pointerdown', e => {
+  if (e.button) return;
+  if (!fingers.size) moved = false;
+  fingers.set(e.pointerId, {x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY});
+});
+window.addEventListener('pointermove', e => {
+  const f = fingers.get(e.pointerId);
+  if (!f) return;
+  if (!moved && Math.hypot(e.clientX - f.sx, e.clientY - f.sy) < 6) return;
+  moved = true;
+  fan.classList.add('dragging');
+  const other = [...fingers].find(([id]) => id !== e.pointerId), before = toChart(f.x, f.y), now = toChart(e.clientX, e.clientY);
+  if (other) {
+    const o = other[1], grow = Math.hypot(e.clientX - o.x, e.clientY - o.y) / Math.max(1, Math.hypot(f.x - o.x, f.y - o.y));
+    tx += (now[0] - before[0]) / 2; ty += (now[1] - before[1]) / 2;
+    zoomAt(grow, ...toChart((e.clientX + o.x) / 2, (e.clientY + o.y) / 2));
+  } else { tx += now[0] - before[0]; ty += now[1] - before[1]; show(); }
+  f.x = e.clientX; f.y = e.clientY;
+});
+const lift = e => { fingers.delete(e.pointerId); if (!fingers.size) fan.classList.remove('dragging'); };
+window.addEventListener('pointerup', lift);
+window.addEventListener('pointercancel', lift);
+
+/* ---------- choosing people ---------- */
+const personAt = e => { const g = e.target.closest && e.target.closest('.seg'); return g ? +g.dataset.n : 0; };
+fan.addEventListener('click', e => { const n = personAt(e); if (n && !moved) { choose(n); segs.get(n).focus({preventScroll: true}); } });
+fan.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && !fingers.size) light(personAt(e) || chosen); });
+fan.addEventListener('pointerleave', () => light(chosen));
+fan.addEventListener('focusin', e => { const n = personAt(e); if (n) { setTabStop(n); light(n); if (e.target.matches(':focus-visible')) reveal(n); } });
+fan.addEventListener('focusout', () => light(chosen));
+const order = [...people.keys()].sort((a, b) => a - b);
+function neighbour(n, key) {
+  if (key === 'ArrowUp') return [2 * n, 2 * n + 1].find(m => people.has(m));
+  if (key === 'ArrowDown') { do n >>= 1; while (n && !people.has(n)); return n; }
+  const m = order[order.indexOf(n) + (key === 'ArrowLeft' ? -1 : 1)];
+  return m && ringOf(m) === ringOf(n) ? m : 0;
+}
+fan.addEventListener('keydown', e => {
+  const n = personAt(e);
+  if (!n) return;
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(n); segs.get(n).focus({preventScroll: true}); }
+  else if (e.key.startsWith('Arrow')) { e.preventDefault(); const m = neighbour(n, e.key); if (m) segs.get(m).focus({preventScroll: true}); }
+});
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Escape' && chosen) { const n = chosen; choose(0); segs.get(n).focus({preventScroll: true}); }
+  else if (e.key === '+' || e.key === '=') zoomMiddle(1.5);
+  else if (e.key === '-') zoomMiddle(1 / 1.5);
+  else if (e.key === '0') wholeChart();
+});
+
+panel.replaceChildren(hint);
+setTabStop(order[0]);
+// On a small screen the whole chart is too small to read, so start close to the middle.
+let touched = false;                                       // once the reader moves the chart, leave it alone
+function startView() {
+  if (touched) return show();
+  k = 1;
+  if (13 * scale() < 6.5) {
+    k = Math.min(maxZoom(), 10 / (13 * scale()));
+    const [cx, cy] = centreOf(1), r = $('chart').getBoundingClientRect(), [mx, my] = toChart(r.left + r.width / 2, r.top + r.height * .68);
+    tx = mx - cx * k; ty = my - cy * k;
+  }
+  show();
+}
+for (const type of ['click', 'wheel', 'keydown', 'pointerdown']) document.addEventListener(type, () => { touched = true; }, {capture: true, passive: true});
+window.addEventListener('beforeprint', () => { light(0); if (chosen) segs.get(chosen).classList.remove('chosen'); });
+window.addEventListener('afterprint', () => { light(chosen); if (chosen) segs.get(chosen).classList.add('chosen'); });
+window.addEventListener('resize', startView);
+startView();
+</script>
+</body>
+</html>
